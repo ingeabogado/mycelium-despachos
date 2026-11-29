@@ -1,7 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { createClient } from "@supabase/supabase-js";
 import { generateResponse, GatewayError } from "@lovable.dev/ai-gateway";
-import type { Database } from "@/integrations/supabase/types";
 import {
   canRoleViewNote,
   daysSince,
@@ -10,30 +8,13 @@ import {
   type DemoRole,
 } from "@/lib/roles";
 
-function createServerSupabase() {
-  const url = process.env["SUPABASE_URL"] ?? process.env["VITE_SUPABASE_URL"];
-  const key =
-    process.env["SUPABASE_PUBLISHABLE_KEY"] ?? process.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
-  if (!url || !key) {
-    throw new Error("Configuración de base de datos no disponible en el servidor.");
-  }
-  return createClient<Database>(url, key, {
-    auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
-    global: {
-      fetch: (input, init) => {
-        const h = new Headers(init?.headers);
-        if (key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`) {
-          h.delete("Authorization");
-        }
-        h.set("apikey", key);
-        return fetch(input, { ...init, headers: h });
-      },
-    },
-  });
+async function getServerDb() {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  return supabaseAdmin;
 }
 
 export const getDashboardData = createServerFn({ method: "GET" }).handler(async () => {
-  const sb = createServerSupabase();
+  const sb = await getServerDb();
   const [
     clientsRes,
     mattersRes,
@@ -81,7 +62,7 @@ export const getDashboardData = createServerFn({ method: "GET" }).handler(async 
 export const getMatterDetail = createServerFn({ method: "GET" })
   .inputValidator((input: { matterId: string }) => input)
   .handler(async ({ data }) => {
-    const sb = createServerSupabase();
+    const sb = await getServerDb();
     const { data: matter } = await sb
       .from("matters")
       .select("*")
@@ -169,10 +150,14 @@ export const addMatterNote = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const title = data.title.trim();
     const content = data.content.trim();
-    if (!title || !content) {
+    if (!title || !content || title.length > 200 || content.length > 4000) {
       throw new Error("El título y el contenido de la nota son obligatorios.");
     }
-    const sb = createServerSupabase();
+    const allowedVis = new Set(["equipo", "solo_autor", "cliente"]);
+    if (!allowedVis.has(data.visibility)) {
+      throw new Error("Nivel de visibilidad inválido.");
+    }
+    const sb = await getServerDb();
     const { data: inserted, error } = await sb
       .from("notes")
       .insert({
@@ -194,7 +179,10 @@ export const addMatterNote = createServerFn({ method: "POST" })
 export const toggleFollowUpStatus = createServerFn({ method: "POST" })
   .inputValidator((input: { id: string; nextStatus: "pendiente" | "completado" }) => input)
   .handler(async ({ data }) => {
-    const sb = createServerSupabase();
+    if (data.nextStatus !== "pendiente" && data.nextStatus !== "completado") {
+      throw new Error("Estado de seguimiento inválido.");
+    }
+    const sb = await getServerDb();
     const { data: updated, error } = await sb
       .from("follow_ups")
       .update({ status: data.nextStatus })
@@ -209,11 +197,11 @@ export const askMemoryAI = createServerFn({ method: "POST" })
   .inputValidator((input: { question: string; role: DemoRole }) => input)
   .handler(async ({ data }) => {
     const question = data.question.trim();
-    if (!question) {
+    if (!question || question.length > 1000) {
       throw new Error("Escribe una pregunta para consultar la memoria del despacho.");
     }
 
-    const sb = createServerSupabase();
+    const sb = await getServerDb();
     const [clientsRes, mattersRes, prosRes, subjectsRes, matterSubjectsRes, actorsRes, matterActorsRes, apptsRes, chargesRes, notesRes, followUpsRes] =
       await Promise.all([
         sb.from("clients").select("*"),

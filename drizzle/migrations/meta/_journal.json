@@ -8,6 +8,13 @@
       "when": 1795970089874,
       "tag": "0000_create_mycelium_despacho_schema_and_seed",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795970543779,
+      "tag": "0001_lock_down_despacho_tables_rls",
+      "breakpoints": true
     }
   ]
 }
