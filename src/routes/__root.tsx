@@ -15,6 +15,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { RoleProvider } from "@/lib/roles";
 import { AppHeader } from "@/components/AppHeader";
+import { AppFooter } from "@/components/AppFooter";
 
 function NotFoundComponent() {
   return (
@@ -136,9 +137,12 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <RoleProvider>
-        <div className="min-h-screen bg-background text-foreground">
+        <div className="flex min-h-screen flex-col bg-background text-foreground">
           <AppHeader />
-          <Outlet />
+          <div className="flex-1">
+            <Outlet />
+          </div>
+          <AppFooter />
         </div>
         <Toaster position="bottom-right" />
       </RoleProvider>

@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as MemoriaRouteImport } from './routes/memoria'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as TableroRouteImport } from './routes/tablero'
 import { Route as AsuntosIdRouteImport } from './routes/asuntos.$id'
 
@@ -30,6 +31,11 @@ const OnboardingRoute = OnboardingRouteImport.update({
   path: '/onboarding',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacidadRoute = PrivacidadRouteImport.update({
+  id: '/privacidad',
+  path: '/privacidad',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TableroRoute = TableroRouteImport.update({
   id: '/tablero',
   path: '/tablero',
@@ -45,6 +51,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/memoria': typeof MemoriaRoute
   '/onboarding': typeof OnboardingRoute
+  '/privacidad': typeof PrivacidadRoute
   '/tablero': typeof TableroRoute
   '/asuntos/$id': typeof AsuntosIdRoute
 }
@@ -52,6 +59,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/memoria': typeof MemoriaRoute
   '/onboarding': typeof OnboardingRoute
+  '/privacidad': typeof PrivacidadRoute
   '/tablero': typeof TableroRoute
   '/asuntos/$id': typeof AsuntosIdRoute
 }
@@ -60,22 +68,42 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/memoria': typeof MemoriaRoute
   '/onboarding': typeof OnboardingRoute
+  '/privacidad': typeof PrivacidadRoute
   '/tablero': typeof TableroRoute
   '/asuntos/$id': typeof AsuntosIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/memoria' | '/onboarding' | '/tablero' | '/asuntos/$id'
+  fullPaths:
+    | '/'
+    | '/memoria'
+    | '/onboarding'
+    | '/privacidad'
+    | '/tablero'
+    | '/asuntos/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/memoria' | '/onboarding' | '/tablero' | '/asuntos/$id'
+  to:
+    | '/'
+    | '/memoria'
+    | '/onboarding'
+    | '/privacidad'
+    | '/tablero'
+    | '/asuntos/$id'
   id:
-    '__root__' | '/' | '/memoria' | '/onboarding' | '/tablero' | '/asuntos/$id'
+    | '__root__'
+    | '/'
+    | '/memoria'
+    | '/onboarding'
+    | '/privacidad'
+    | '/tablero'
+    | '/asuntos/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   MemoriaRoute: typeof MemoriaRoute
   OnboardingRoute: typeof OnboardingRoute
+  PrivacidadRoute: typeof PrivacidadRoute
   TableroRoute: typeof TableroRoute
   AsuntosIdRoute: typeof AsuntosIdRoute
 }
@@ -103,6 +131,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OnboardingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacidad': {
+      id: '/privacidad'
+      path: '/privacidad'
+      fullPath: '/privacidad'
+      preLoaderRoute: typeof PrivacidadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tablero': {
       id: '/tablero'
       path: '/tablero'
@@ -124,6 +159,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   MemoriaRoute: MemoriaRoute,
   OnboardingRoute: OnboardingRoute,
+  PrivacidadRoute: PrivacidadRoute,
   TableroRoute: TableroRoute,
   AsuntosIdRoute: AsuntosIdRoute,
 }
