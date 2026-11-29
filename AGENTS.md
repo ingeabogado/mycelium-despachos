@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Keep the portal walkthrough in a shared footer dialog with CDN asset pointers; mount its video only while open so closing always stops playback.
