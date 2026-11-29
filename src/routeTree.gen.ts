@@ -10,33 +10,74 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as MemoriaRouteImport } from './routes/memoria'
+import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as TableroRouteImport } from './routes/tablero'
+import { Route as AsuntosIdRouteImport } from './routes/asuntos.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MemoriaRoute = MemoriaRouteImport.update({
+  id: '/memoria',
+  path: '/memoria',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OnboardingRoute = OnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TableroRoute = TableroRouteImport.update({
+  id: '/tablero',
+  path: '/tablero',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AsuntosIdRoute = AsuntosIdRouteImport.update({
+  id: '/asuntos/$id',
+  path: '/asuntos/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/memoria': typeof MemoriaRoute
+  '/onboarding': typeof OnboardingRoute
+  '/tablero': typeof TableroRoute
+  '/asuntos/$id': typeof AsuntosIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/memoria': typeof MemoriaRoute
+  '/onboarding': typeof OnboardingRoute
+  '/tablero': typeof TableroRoute
+  '/asuntos/$id': typeof AsuntosIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/memoria': typeof MemoriaRoute
+  '/onboarding': typeof OnboardingRoute
+  '/tablero': typeof TableroRoute
+  '/asuntos/$id': typeof AsuntosIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/memoria' | '/onboarding' | '/tablero' | '/asuntos/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/memoria' | '/onboarding' | '/tablero' | '/asuntos/$id'
+  id:
+    '__root__' | '/' | '/memoria' | '/onboarding' | '/tablero' | '/asuntos/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  MemoriaRoute: typeof MemoriaRoute
+  OnboardingRoute: typeof OnboardingRoute
+  TableroRoute: typeof TableroRoute
+  AsuntosIdRoute: typeof AsuntosIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +89,43 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/memoria': {
+      id: '/memoria'
+      path: '/memoria'
+      fullPath: '/memoria'
+      preLoaderRoute: typeof MemoriaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/onboarding': {
+      id: '/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof OnboardingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tablero': {
+      id: '/tablero'
+      path: '/tablero'
+      fullPath: '/tablero'
+      preLoaderRoute: typeof TableroRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/asuntos/$id': {
+      id: '/asuntos/$id'
+      path: '/asuntos/$id'
+      fullPath: '/asuntos/$id'
+      preLoaderRoute: typeof AsuntosIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  MemoriaRoute: MemoriaRoute,
+  OnboardingRoute: OnboardingRoute,
+  TableroRoute: TableroRoute,
+  AsuntosIdRoute: AsuntosIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
